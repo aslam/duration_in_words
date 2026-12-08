@@ -1,4 +1,4 @@
-# DurationInWords
+# Duration In Words
 
 [![Gem Version](https://badge.fury.io/rb/duration_in_words.svg)](https://rubygems.org/gems/duration_in_words)
 [![Ruby](https://github.com/aslam/duration_in_words/actions/workflows/main.yml/badge.svg)](https://github.com/aslam/duration_in_words/actions/workflows/main.yml)
