@@ -116,6 +116,13 @@ Hide small units once a duration gets long. Each key is a threshold, each value 
 => "1d and 2h"
 ```
 
+To hide a unit at every length, pass the unit itself:
+
+```ruby
+>> duration_in_words(45.minutes + 30.seconds, min_unit: :minutes)
+=> "45m"
+```
+
 Dropped units are not rounded. Combined with `:units`, the threshold applies first.
 
 ### Using <tt>:locale</tt> option:

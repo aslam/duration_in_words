@@ -51,9 +51,10 @@ module DurationInWords
       limit_units(parts, options[:units])
     end
 
-    # The smallest unit allowed by the largest threshold the duration reaches, if any.
+    # The smallest unit to show: a Symbol applies always, a Hash per the largest threshold reached.
     def min_unit_for(duration, thresholds)
       return if thresholds.nil?
+      return thresholds if thresholds.is_a?(Symbol) && unit_rank(thresholds)
 
       validate_thresholds(thresholds)
       thresholds.select { |at, _| duration >= at }.max_by(&:first)&.last
@@ -63,8 +64,8 @@ module DurationInWords
       return if thresholds.is_a?(Hash) && thresholds.all? { |at, unit| at.is_a?(Numeric) && unit_rank(unit) }
 
       raise ArgumentError,
-            "invalid :min_unit, #{thresholds.inspect} given. Expected a Hash of duration => unit, " \
-            "e.g. { 1.hour => :minutes }"
+            "invalid :min_unit, #{thresholds.inspect} given. Expected a unit or a Hash of duration => unit, " \
+            "e.g. :minutes or { 1.hour => :minutes }"
     end
 
     def limit_units(parts, units)

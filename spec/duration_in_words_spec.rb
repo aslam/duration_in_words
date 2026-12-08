@@ -102,7 +102,11 @@ RSpec.describe DurationInWords do
       expect(duration_in_words(1.week + 1.day + 2.hours, min_unit: thresholds, units: 1)).to eq("1wk.")
     end
 
-    [:minutes, { 1.hour => :minute }, { "1h" => :minutes }].each do |bad|
+    it "accepts a unit to apply at every length" do
+      expect(duration_in_words(45.minutes + 30.seconds, min_unit: :minutes)).to eq("45m")
+    end
+
+    [:minute, "minutes", { 1.hour => :minute }, { "1h" => :minutes }].each do |bad|
       it "raises an error for min_unit: #{bad.inspect}" do
         expect { duration_in_words(1.hour, min_unit: bad) }.to raise_error(ArgumentError, /invalid :min_unit/)
       end
