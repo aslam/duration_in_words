@@ -17,7 +17,15 @@ module DurationInWords
 
     def normalize_format: (untyped format) -> Symbol
 
-    def select_parts: (Hash[Symbol, untyped] parts, Hash[Symbol, untyped] options) -> Array[[Symbol, untyped]]
+    def select_parts: (ActiveSupport::Duration duration, Hash[Symbol, untyped] options) -> Array[[Symbol, untyped]]
+
+    def min_unit_for: (ActiveSupport::Duration duration, untyped thresholds) -> Symbol?
+
+    def validate_thresholds: (untyped thresholds) -> void
+
+    def limit_units: (Array[[Symbol, untyped]] parts, untyped units) -> Array[[Symbol, untyped]]
+
+    def unit_rank: (untyped unit) -> Integer?
 
     def sentencify: (Array[[Symbol, untyped]] parts, Symbol scope, untyped locale) -> String
 

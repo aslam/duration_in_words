@@ -15,7 +15,7 @@ module DurationInWords
 
       return I18n.t(:seconds, count: duration.value, scope: scope, locale: locale) if parts.empty?
 
-      sentencify(select_parts(parts, options), scope, locale)
+      sentencify(select_parts(duration, options), scope, locale)
     end
 
     private
@@ -39,14 +39,44 @@ module DurationInWords
     end
 
     # Orders parts largest unit first and applies the part-selection options.
-    def select_parts(parts, options)
-      parts = parts.sort_by { |unit, _| ActiveSupport::Duration::PARTS.index(unit) }
-      units = options[:units]
+    def select_parts(duration, options)
+      parts = duration.parts.sort_by { |unit, _| unit_rank(unit) }
+      min_unit = min_unit_for(duration, options[:min_unit])
 
+      if min_unit
+        parts = parts.take_while { |unit, _| unit_rank(unit) <= unit_rank(min_unit) }
+        parts = [[min_unit, 0]] if parts.empty?
+      end
+
+      limit_units(parts, options[:units])
+    end
+
+    # The smallest unit to show: a Symbol applies always, a Hash per the largest threshold reached.
+    def min_unit_for(duration, thresholds)
+      return if thresholds.nil?
+      return thresholds if thresholds.is_a?(Symbol) && unit_rank(thresholds)
+
+      validate_thresholds(thresholds)
+      thresholds.select { |at, _| duration >= at }.max_by(&:first)&.last
+    end
+
+    def validate_thresholds(thresholds)
+      return if thresholds.is_a?(Hash) && thresholds.all? { |at, unit| at.is_a?(Numeric) && unit_rank(unit) }
+
+      raise ArgumentError,
+            "invalid :min_unit, #{thresholds.inspect} given. Expected a unit or a Hash of duration => unit, " \
+            "e.g. :minutes or { 1.hour => :minutes }"
+    end
+
+    def limit_units(parts, units)
       return parts if units.nil?
       return parts.first(units) if units.is_a?(Integer) && units.positive?
 
       raise ArgumentError, "invalid :units, #{units.inspect} given. Expected a positive Integer"
+    end
+
+    def unit_rank(unit)
+      ActiveSupport::Duration::PARTS.index(unit)
     end
 
     def sentencify(parts, scope, locale)
