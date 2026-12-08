@@ -1,5 +1,11 @@
 ## [Unreleased]
 
+### Added
+
+- `units:` option to show only the N largest units
+  (`duration_in_words(1.day + 2.hours + 30.minutes, units: 2) # => "1d and 2h"`).
+  Smaller units are dropped, not rounded.
+
 ## [0.5.0] - 2026-10-30
 
 ### Added

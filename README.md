@@ -90,6 +90,18 @@ There are two formats available, `:compact`, and `:full`. `:compact` being the d
 
 Passing anything other than `:compact` or `:full` (as a symbol or string) raises `ArgumentError`.
 
+### Using <tt>:units</tt> option:
+
+Show only the N largest units. Smaller units are dropped, not rounded.
+
+```ruby
+>> duration = 1.day + 2.hours + 30.minutes
+>> duration_in_words(duration, units: 2)
+=> "1d and 2h"
+```
+
+Passing anything other than a positive integer raises `ArgumentError`.
+
 ### Using <tt>:locale</tt> option:
 
 If you do not pass `:locale`, the helper uses the current `I18n.locale`.
