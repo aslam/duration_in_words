@@ -102,6 +102,22 @@ Show only the N largest units. Smaller units are dropped, not rounded.
 
 Passing anything other than a positive integer raises `ArgumentError`.
 
+### Using <tt>:min_unit</tt> option:
+
+Hide small units once a duration gets long. Each key is a threshold, each value the smallest unit to show at or above it; the largest threshold reached wins.
+
+```ruby
+>> thresholds = { 1.hour => :minutes, 1.day => :hours }
+>> duration_in_words(45.minutes + 30.seconds, min_unit: thresholds)
+=> "45m and 30s"
+>> duration_in_words(2.hours + 15.minutes + 30.seconds, min_unit: thresholds)
+=> "2h and 15m"
+>> duration_in_words(1.day + 2.hours + 30.minutes, min_unit: thresholds)
+=> "1d and 2h"
+```
+
+Dropped units are not rounded. Combined with `:units`, the threshold applies first.
+
 ### Using <tt>:locale</tt> option:
 
 If you do not pass `:locale`, the helper uses the current `I18n.locale`.

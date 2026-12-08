@@ -10,6 +10,7 @@ module ActionView
       # === Options
       # * <tt>:format</tt> - The format to be used in reporting the duration, :full or :compact (default: :compact)
       # * <tt>:units</tt> - Show only this many of the largest units; smaller ones are dropped, not rounded
+      # * <tt>:min_unit</tt> - Hash of threshold => smallest unit to show, e.g. <tt>{ 1.hour => :minutes }</tt>
       # * <tt>:locale</tt> - Defaults to the current +I18n.locale+. You can also pass a locale explicitly and use the
       #   connector options defined on the 'support.array' namespace in the corresponding dictionary file.
       #
