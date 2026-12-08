@@ -1,216 +1,192 @@
-# DurationInWords ![Ruby](https://github.com/aslam/duration_in_words/actions/workflows/main.yml/badge.svg)
+# DurationInWords
 
-`duration_in_words` provides a view helper to convert [ActiveSupport::Duration](https://api.rubyonrails.org/classes/ActiveSupport/Duration.html) objects into concise string like `1h 20m and 30s`, with locale support.
+[![Gem Version](https://badge.fury.io/rb/duration_in_words.svg)](https://rubygems.org/gems/duration_in_words)
+[![Ruby](https://github.com/aslam/duration_in_words/actions/workflows/main.yml/badge.svg)](https://github.com/aslam/duration_in_words/actions/workflows/main.yml)
+
+Turn an [`ActiveSupport::Duration`](https://api.rubyonrails.org/classes/ActiveSupport/Duration.html) into readable text, with locale support.
+
+```ruby
+duration_in_words(1.day + 2.hours + 30.minutes)                # => "1d 2h and 30m"
+duration_in_words(1.day + 2.hours + 30.minutes, format: :full) # => "1 day, 2 hours, and 30 minutes"
+```
+
+## Contents
+
+- [Why?](#why)
+- [Installation](#installation)
+- [Usage](#usage)
+- [Options](#options)
+  - [`:format`](#format)
+  - [`:units`](#units)
+  - [`:min_unit`](#min_unit)
+  - [`:locale`](#locale)
+- [Locales](#locales)
+- [Development](#development)
 
 ## Why?
 
-Currently, there is no direct way to format `ActiveSupport::Duration` objects in `Rails`. You'd have to resort to using the `#inspect`, which provides limited configuration options. Also, the locale support in the `#inspect` was removed around `Rails 5.1`.
+Rails has no built-in way to format a duration for people to read. `Duration#inspect` gives you `"1 day, 2 hours, and 30 minutes"` with no way to change it, and it lost locale support around Rails 5.1. Most apps end up writing a view helper that sorts `duration.parts` and joins them by hand.
 
-You could do something like the following to format an `ActiveSupport::Duration` object by hand in a view helper:
+This gem is that helper, with formats defined in locale files and a choice of `:compact` or `:full` output.
 
-```ruby
-def duration_as_sentence(duration)
-  parts = duration.parts
-  units = [:days, :hours, :minutes]
-  map   = {
-    :days     => { :one => :d },
-    :hours    => { :one => :h, :other => :hrs },
-    :minutes  => { :one => :m, :other => :mins }
-  }
-
-  parts.
-    sort_by { |unit, _| units.index(unit) }.
-    map     { |unit, val| "#{val} #{val == 1 ? map[unit][:one].to_s : map[unit][:other].to_s}" }.
-    to_sentence
-end
-```
-
-This gem does something similar along with providing a flexible way of defining formats in locale files and giving you an option to switch between `:compact`, and `:full` formats.
-
-For how it compares with Rails' built-in options (`#inspect`, `distance_of_time_in_words`, `#iso8601`), see [Format ActiveSupport::Duration as Readable Text in Rails](https://syedaslam.com/posts/formatting-activesupport-duration-objects-in-rails/).
+For how it compares with `#inspect`, `distance_of_time_in_words` and `#iso8601`, see [Format ActiveSupport::Duration as Readable Text in Rails](https://syedaslam.com/posts/formatting-activesupport-duration-objects-in-rails/).
 
 ## Installation
 
-Add to your `Gemfile`:
+Add it to your `Gemfile`:
 
 ```ruby
 gem "duration_in_words"
 ```
 
-Install the gem by running `bundle install`.
+Then run `bundle install`.
+
+Requires Ruby 2.6+ and ActiveSupport 6.0+.
 
 ## Usage
 
-```ruby
-include ActionView::Helpers::DurationHelper
+In Rails, include the helper where you need it, for example in `ApplicationHelper` to use it in every view:
 
->> duration = 2.hours
->> duration_in_words(duration)
-=> "2h"
->> duration = 1.day + 2.hours + 30.minutes
->> duration_in_words(duration)
-=> "1d 2h and 30m"
->> duration = 2.5.minutes
->> duration_in_words(duration)
-=> "2.5m"
->> duration = 3.weeks
->> duration_in_words(duration)
-=> "3wks."
->> duration_in_words(duration)
-=> "2.5m"
+```ruby
+module ApplicationHelper
+  include ActionView::Helpers::DurationHelper
+end
 ```
 
-An ISO 8601 duration string is parsed with `ActiveSupport::Duration.parse`:
+```ruby
+duration_in_words(2.hours)                        # => "2h"
+duration_in_words(1.day + 2.hours + 30.minutes)   # => "1d 2h and 30m"
+duration_in_words(2.5.minutes)                    # => "2.5m"
+duration_in_words(3.weeks)                        # => "3wks."
+```
+
+Outside Rails, call the module directly:
 
 ```ruby
->> duration_in_words("P1DT2H30M")
-=> "1d 2h and 30m"
+DurationInWords::Methods.duration_in_words(2.hours) # => "2h"
+```
+
+### ISO 8601 strings
+
+Strings are parsed with `ActiveSupport::Duration.parse`:
+
+```ruby
+duration_in_words("P1DT2H30M") # => "1d 2h and 30m"
 ```
 
 ### Core extension
 
-Opt in to calling it directly on a duration:
+To call it on the duration itself, opt in:
 
 ```ruby
 require "duration_in_words/core_ext"
 
->> (1.day + 2.hours).in_words(format: :full)
-=> "1 day and 2 hours"
+(1.day + 2.hours).in_words(format: :full) # => "1 day and 2 hours"
 ```
 
-### Using <tt>:format</tt> option:
+## Options
 
-There are two formats available, `:compact`, and `:full`. `:compact` being the default.
+| Option      | Default          | What it does                                   |
+| ----------- | ---------------- | ---------------------------------------------- |
+| `:format`   | `:compact`       | `:compact` (`"2h"`) or `:full` (`"2 hours"`)    |
+| `:units`    | all              | Show only the N largest units                  |
+| `:min_unit` | none             | Hide units smaller than this one               |
+| `:locale`   | `I18n.locale`    | Which locale's translations to use             |
+
+An invalid value for any option raises `ArgumentError`.
+
+### `:format`
 
 ```ruby
->> duration = 1.day + 2.hours + 30.minutes
->> duration_in_words(duration, format: :full)
-=> "1 day, 2 hours, and 30 minutes"
+duration = 1.day + 2.hours + 30.minutes
+
+duration_in_words(duration)                 # => "1d 2h and 30m"
+duration_in_words(duration, format: :full)  # => "1 day, 2 hours, and 30 minutes"
+duration_in_words(duration, format: "full") # strings work too
 ```
 
-Passing anything other than `:compact` or `:full` (as a symbol or string) raises `ArgumentError`.
+### `:units`
 
-### Using <tt>:units</tt> option:
-
-Show only the N largest units. Smaller units are dropped, not rounded.
+Show only the N largest units:
 
 ```ruby
->> duration = 1.day + 2.hours + 30.minutes
->> duration_in_words(duration, units: 2)
-=> "1d and 2h"
+duration_in_words(1.day + 2.hours + 30.minutes, units: 2) # => "1d and 2h"
+duration_in_words(2.hours + 59.minutes, units: 1)         # => "2h"
 ```
 
-Passing anything other than a positive integer raises `ArgumentError`.
+> [!NOTE]
+> Dropped units are cut off, not rounded: 2h 59m with `units: 1` is `"2h"`, not `"3h"`.
 
-### Using <tt>:min_unit</tt> option:
+### `:min_unit`
 
-Hide small units once a duration gets long. Each key is a threshold, each value the smallest unit to show at or above it; the largest threshold reached wins.
+Pass a unit to hide anything smaller:
 
 ```ruby
->> thresholds = { 1.hour => :minutes, 1.day => :hours }
->> duration_in_words(45.minutes + 30.seconds, min_unit: thresholds)
-=> "45m and 30s"
->> duration_in_words(2.hours + 15.minutes + 30.seconds, min_unit: thresholds)
-=> "2h and 15m"
->> duration_in_words(1.day + 2.hours + 30.minutes, min_unit: thresholds)
-=> "1d and 2h"
+duration_in_words(45.minutes + 30.seconds, min_unit: :minutes) # => "45m"
 ```
 
-To hide a unit at every length, pass the unit itself:
+Or pass thresholds to hide small units only once a duration gets long. Each key is a length, each value the smallest unit to show at or above it. The largest threshold reached wins:
 
 ```ruby
->> duration_in_words(45.minutes + 30.seconds, min_unit: :minutes)
-=> "45m"
+thresholds = { 1.hour => :minutes, 1.day => :hours }
+
+duration_in_words(45.minutes + 30.seconds, min_unit: thresholds)            # => "45m and 30s"
+duration_in_words(2.hours + 15.minutes + 30.seconds, min_unit: thresholds)  # => "2h and 15m"
+duration_in_words(1.day + 2.hours + 30.minutes, min_unit: thresholds)       # => "1d and 2h"
 ```
 
-Dropped units are not rounded. Combined with `:units`, the threshold applies first.
+If every unit is hidden, the result is zero of the smallest unit allowed (`"0h"`). With `:units` as well, `:min_unit` applies first. Like `:units`, it never rounds.
 
-### Using <tt>:locale</tt> option:
+### `:locale`
 
-If you do not pass `:locale`, the helper uses the current `I18n.locale`.
+Defaults to the current `I18n.locale`:
 
-Given this locale dictionary:
+```ruby
+duration = 1.day + 2.hours + 30.minutes
+
+duration_in_words(duration, locale: :de)               # => "1T 2Std. und 30Min"
+duration_in_words(duration, locale: :de, format: :full) # => "1 Tag 2 Stunden und 30 Minuten"
+```
+
+## Locales
+
+English (`en`) and German (`de`) are bundled. See [`en.yml`](lib/duration_in_words/locales/en.yml) for the full set of keys.
+
+To add a locale or change a bundled one, define the same keys in your app's `config/locales`. Your translations take precedence over the gem's. Each format has a key per unit (`years`, `months`, `weeks`, `days`, `hours`, `minutes`, `seconds`) and a `support` key with the connectors passed to `Array#to_sentence`:
 
 ```yaml
-de:
+en:
   duration:
     in_words:
       format:
         compact:
-          years:
-            one: '%{count}J'
-            other: '%{count}J'
-          months:
-            one: '%{count}M'
-            other: '%{count}M'
-          weeks:
-            one: '%{count}W'
-            other: '%{count}W'
-          days:
-            one: '%{count}T'
-            other: '%{count}T'
           hours:
-            one: '%{count}Std.'
-            other: '%{count}Std.'
-          minutes:
-            one: '%{count}Min'
-            other: '%{count}Min'
-          seconds:
-            one: '%{count}s'
-            other: '%{count}s'
-          support:
-            words_connector: ' '
-            two_words_connector: ' und '
-            last_word_connector: ' und '
-        full:
-          years:
-            one: '%{count} Jahr'
-            other: '%{count} Jahre'
-          months:
-            one: '%{count} Monat'
-            other: '%{count} Monate'
-          weeks:
-            one: '%{count} Woche'
-            other: '%{count} Wochen'
-          days:
-            one: '%{count} Tag'
-            other: '%{count} Tage'
-          hours:
-            one: '%{count} Stunde'
-            other: '%{count} Stunden'
-          minutes:
-            one: '%{count} Minute'
-            other: '%{count} Minuten'
-          seconds:
-            one: '%{count} Sekunde'
-            other: '%{count} Sekunden'
+            one: '%{count}hr'
+            other: '%{count}hrs'
+          # ...other units
           support:
             words_connector: ', '
-            two_words_connector: ' und '
-            last_word_connector: ', und '
+            two_words_connector: ' & '
+            last_word_connector: ' & '
 ```
 
-```ruby
->> duration = 1.day + 2.hours + 30.minutes
->> duration_in_words(duration, locale: :de)
-=> "1T 2Std. und 30Min"
->> duration = 3.weeks
->> duration_in_words(duration, locale: :de)
-=> "3W"
->> duration_in_words(duration, format: :full, locale: :de)
->> "1 Tag 2 Stunden und 30 Minuten"
-```
+Plural keys follow your I18n pluralization rules, so locales with extra forms (`few`, `many`) work.
 
 ## Development
 
-After checking out the repo, run `bin/setup` to install dependencies. Then, run `rake spec` to run the tests. You can also run `bin/console` for an interactive prompt that will allow you to experiment.
+```sh
+bin/setup                # install dependencies
+bundle exec rake spec    # run the tests
+bundle exec rubocop      # lint
+bin/console              # interactive prompt
+```
 
-To install this gem onto your local machine, run `bundle exec rake install`. To release a new version, update the version number in `version.rb`, and then run `bundle exec rake release`, which will create a git tag for the version, push git commits and the created tag, and push the `.gem` file to [rubygems.org](https://rubygems.org).
+To release, bump the version in `lib/duration_in_words/version.rb` and run `bundle exec rake release`. It tags the version, pushes the commits and tag, and publishes the gem to [rubygems.org](https://rubygems.org).
 
 ## Contributing
 
-Bug reports and pull requests are welcome on GitHub at https://github.com/aslam/duration_in_words.
+Bug reports and pull requests are welcome at [github.com/aslam/duration_in_words](https://github.com/aslam/duration_in_words).
 
 ## License
 
-The gem is available as open source under the terms of the [MIT License](https://opensource.org/licenses/MIT).
+Available as open source under the [MIT License](https://opensource.org/licenses/MIT).
