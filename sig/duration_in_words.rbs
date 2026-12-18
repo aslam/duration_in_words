@@ -17,7 +17,9 @@ module DurationInWords
 
     def normalize_format: (untyped format) -> Symbol
 
-    def sentencify: (Hash[Symbol, untyped] parts, Symbol scope, untyped locale) -> String
+    def select_parts: (Hash[Symbol, untyped] parts, Hash[Symbol, untyped] options) -> Array[[Symbol, untyped]]
+
+    def sentencify: (Array[[Symbol, untyped]] parts, Symbol scope, untyped locale) -> String
 
     def sentence_options: (Symbol scope, untyped locale) -> untyped
 

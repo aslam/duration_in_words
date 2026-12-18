@@ -15,7 +15,7 @@ module DurationInWords
 
       return I18n.t(:seconds, count: duration.value, scope: scope, locale: locale) if parts.empty?
 
-      sentencify(parts, scope, locale)
+      sentencify(select_parts(parts, options), scope, locale)
     end
 
     private
@@ -38,10 +38,20 @@ module DurationInWords
             "invalid :format, #{format.inspect} given. Valid formats: #{VALID_FORMATS.map(&:inspect).join(', ')}"
     end
 
+    # Orders parts largest unit first and applies the part-selection options.
+    def select_parts(parts, options)
+      parts = parts.sort_by { |unit, _| ActiveSupport::Duration::PARTS.index(unit) }
+      units = options[:units]
+
+      return parts if units.nil?
+      return parts.first(units) if units.is_a?(Integer) && units.positive?
+
+      raise ArgumentError, "invalid :units, #{units.inspect} given. Expected a positive Integer"
+    end
+
     def sentencify(parts, scope, locale)
       parts
-        .sort_by { |unit, _| ActiveSupport::Duration::PARTS.index(unit) }
-        .map     { |unit, val| I18n.t(unit, count: val, scope: scope, locale: locale) }
+        .map { |unit, val| I18n.t(unit, count: val, scope: scope, locale: locale) }
         .to_sentence(sentence_options(scope, locale))
     end
 

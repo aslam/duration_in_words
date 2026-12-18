@@ -57,6 +57,28 @@ RSpec.describe DurationInWords do
     expect(duration_in_words(1.hour, format: "full")).to eq("1 hour")
   end
 
+  context "with :units" do
+    let(:duration) { 1.day + 2.hours + 30.minutes }
+
+    it "keeps only the N largest units" do
+      expect(duration_in_words(duration, units: 2, format: :full)).to eq("1 day and 2 hours")
+    end
+
+    it "drops smaller units without rounding" do
+      expect(duration_in_words(2.hours + 59.minutes, units: 1)).to eq("2h")
+    end
+
+    it "shows every unit when N exceeds the number of parts" do
+      expect(duration_in_words(duration, units: 5)).to eq("1d 2h and 30m")
+    end
+
+    [0, -1, 1.5, "2"].each do |bad|
+      it "raises an error for units: #{bad.inspect}" do
+        expect { duration_in_words(duration, units: bad) }.to raise_error(ArgumentError, /invalid :units/)
+      end
+    end
+  end
+
   describe "#duration_in_words" do
     [
       [30.seconds, "30s", "30 seconds"],
