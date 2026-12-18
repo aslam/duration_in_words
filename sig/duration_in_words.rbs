@@ -1,14 +1,11 @@
 module DurationInWords
   VERSION: String
 
-  I18N_SCOPE_FULL: Symbol
-  DEFAULT_I18N_SCOPE: Symbol
+  FORMATS_SCOPE: Symbol
 
   def self.setup_i18n!: () -> void
 
   module Methods
-    VALID_FORMATS: Array[Symbol]
-
     def duration_in_words: (untyped duration, ?Hash[Symbol, untyped] options) -> String
 
     def duration_parts: (untyped duration, ?Hash[Symbol, untyped] options) -> Array[{ unit: Symbol, value: untyped, label: String }]
@@ -17,7 +14,7 @@ module DurationInWords
 
     def parse_options: (Hash[Symbol, untyped] options) -> [untyped, Symbol]
 
-    def normalize_format: (untyped format) -> Symbol
+    def normalize_format: (untyped format, untyped locale) -> Symbol
 
     def select_parts: (ActiveSupport::Duration duration, Hash[Symbol, untyped] options) -> Array[[Symbol, untyped]]
 

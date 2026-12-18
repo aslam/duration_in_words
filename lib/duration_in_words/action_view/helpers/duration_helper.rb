@@ -8,7 +8,8 @@ module ActionView
       # Reports the Duration object as seconds.
       #
       # === Options
-      # * <tt>:format</tt> - The format to be used in reporting the duration, :full or :compact (default: :compact)
+      # * <tt>:format</tt> - The format to be used in reporting the duration, :compact (default), :full, or any
+      #   format the locale defines under <tt>duration.in_words.format</tt>
       # * <tt>:units</tt> - Show only this many of the largest units; smaller ones are dropped, not rounded
       # * <tt>:min_unit</tt> - Smallest unit to show, e.g. <tt>:minutes</tt>, or a Hash of threshold => unit,
       #   e.g. <tt>{ 1.hour => :minutes }</tt>
