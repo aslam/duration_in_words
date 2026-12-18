@@ -84,6 +84,15 @@ require "duration_in_words/core_ext"
 (1.day + 2.hours).in_words(format: :full) # => "1 day and 2 hours"
 ```
 
+### Structured output
+
+To render the parts yourself, `duration_parts` takes the same arguments and options and returns them largest first:
+
+```ruby
+duration_parts(1.day + 2.hours, format: :full)
+# => [{ unit: :days, value: 1, label: "1 day" }, { unit: :hours, value: 2, label: "2 hours" }]
+```
+
 ## Options
 
 | Option      | Default          | What it does                                   |
