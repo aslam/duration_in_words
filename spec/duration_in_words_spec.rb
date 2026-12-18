@@ -79,6 +79,40 @@ RSpec.describe DurationInWords do
     end
   end
 
+  context "with :min_unit" do
+    let(:thresholds) { { 1.hour => :minutes, 1.day => :hours } }
+
+    it "leaves durations below every threshold untouched" do
+      expect(duration_in_words(59.minutes + 30.seconds, min_unit: thresholds)).to eq("59m and 30s")
+    end
+
+    it "drops units smaller than the threshold's unit" do
+      expect(duration_in_words(2.hours + 15.minutes + 30.seconds, min_unit: thresholds)).to eq("2h and 15m")
+    end
+
+    it "uses the largest threshold the duration reaches" do
+      expect(duration_in_words(1.day + 2.hours + 30.minutes, min_unit: thresholds)).to eq("1d and 2h")
+    end
+
+    it "shows zero of the unit when every part is smaller than it" do
+      expect(duration_in_words(30.minutes, min_unit: { 1.second => :hours })).to eq("0h")
+    end
+
+    it "applies :units after the threshold" do
+      expect(duration_in_words(1.week + 1.day + 2.hours, min_unit: thresholds, units: 1)).to eq("1wk.")
+    end
+
+    it "accepts a unit to apply at every length" do
+      expect(duration_in_words(45.minutes + 30.seconds, min_unit: :minutes)).to eq("45m")
+    end
+
+    [:minute, "minutes", { 1.hour => :minute }, { "1h" => :minutes }].each do |bad|
+      it "raises an error for min_unit: #{bad.inspect}" do
+        expect { duration_in_words(1.hour, min_unit: bad) }.to raise_error(ArgumentError, /invalid :min_unit/)
+      end
+    end
+  end
+
   describe "#duration_in_words" do
     [
       [30.seconds, "30s", "30 seconds"],

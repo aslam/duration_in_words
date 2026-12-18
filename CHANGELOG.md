@@ -5,6 +5,9 @@
 - `units:` option to show only the N largest units
   (`duration_in_words(1.day + 2.hours + 30.minutes, units: 2) # => "1d and 2h"`).
   Smaller units are dropped, not rounded.
+- `min_unit:` option to hide small units past a threshold
+  (`min_unit: { 1.hour => :minutes, 1.day => :hours }`), or at every length
+  (`min_unit: :minutes`).
 
 ## [0.5.0] - 2026-10-30
 
