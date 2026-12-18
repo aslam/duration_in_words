@@ -8,6 +8,9 @@
 - `min_unit:` option to hide small units past a threshold
   (`min_unit: { 1.hour => :minutes, 1.day => :hours }`), or at every length
   (`min_unit: :minutes`).
+- `duration_parts` returns the parts as an array of hashes
+  (`[{ unit: :hours, value: 2, label: "2h" }]`) for custom rendering. Takes
+  the same options as `duration_in_words`.
 
 ## [0.5.0] - 2026-10-30
 

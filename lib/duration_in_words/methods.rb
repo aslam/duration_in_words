@@ -7,15 +7,22 @@ module DurationInWords
     VALID_FORMATS = %i[compact full].freeze
 
     def duration_in_words(duration, options = {})
+      locale, scope = parse_options(options)
+
+      duration_parts(duration, options).map { |part| part[:label] }.to_sentence(sentence_options(scope, locale))
+    end
+
+    # The parts duration_in_words would show, largest first, e.g. [{ unit: :hours, value: 2, label: "2h" }].
+    def duration_parts(duration, options = {})
       duration = ActiveSupport::Duration.parse(duration) if duration.is_a?(String)
       raise_type_error(duration) unless duration.is_a?(ActiveSupport::Duration)
 
       locale, scope = parse_options(options)
-      parts = duration.parts
+      parts = duration.parts.empty? ? [[:seconds, duration.value]] : select_parts(duration, options)
 
-      return I18n.t(:seconds, count: duration.value, scope: scope, locale: locale) if parts.empty?
-
-      sentencify(select_parts(duration, options), scope, locale)
+      parts.map do |unit, value|
+        { unit: unit, value: value, label: I18n.t(unit, count: value, scope: scope, locale: locale) }
+      end
     end
 
     private
@@ -77,12 +84,6 @@ module DurationInWords
 
     def unit_rank(unit)
       ActiveSupport::Duration::PARTS.index(unit)
-    end
-
-    def sentencify(parts, scope, locale)
-      parts
-        .map { |unit, val| I18n.t(unit, count: val, scope: scope, locale: locale) }
-        .to_sentence(sentence_options(scope, locale))
     end
 
     def sentence_options(scope, locale)

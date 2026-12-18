@@ -113,6 +113,23 @@ RSpec.describe DurationInWords do
     end
   end
 
+  describe "#duration_parts" do
+    it "returns each part's unit, value and label, largest first" do
+      expect(duration_parts(2.hours + 1.day, format: :full)).to eq(
+        [{ unit: :days, value: 1, label: "1 day" }, { unit: :hours, value: 2, label: "2 hours" }]
+      )
+    end
+
+    it "applies :units and :min_unit" do
+      expect(duration_parts(1.day + 2.hours + 30.minutes, units: 2, min_unit: :hours).map { |p| p[:unit] })
+        .to eq(%i[days hours])
+    end
+
+    it "returns zero seconds for an empty duration" do
+      expect(duration_parts(0.seconds)).to eq([{ unit: :seconds, value: 0, label: "0s" }])
+    end
+  end
+
   describe "#duration_in_words" do
     [
       [30.seconds, "30s", "30 seconds"],

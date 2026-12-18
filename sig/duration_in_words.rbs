@@ -11,6 +11,8 @@ module DurationInWords
 
     def duration_in_words: (untyped duration, ?Hash[Symbol, untyped] options) -> String
 
+    def duration_parts: (untyped duration, ?Hash[Symbol, untyped] options) -> Array[{ unit: Symbol, value: untyped, label: String }]
+
     private
 
     def parse_options: (Hash[Symbol, untyped] options) -> [untyped, Symbol]
@@ -26,8 +28,6 @@ module DurationInWords
     def limit_units: (Array[[Symbol, untyped]] parts, untyped units) -> Array[[Symbol, untyped]]
 
     def unit_rank: (untyped unit) -> Integer?
-
-    def sentencify: (Array[[Symbol, untyped]] parts, Symbol scope, untyped locale) -> String
 
     def sentence_options: (Symbol scope, untyped locale) -> untyped
 
