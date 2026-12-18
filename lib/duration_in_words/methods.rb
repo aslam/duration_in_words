@@ -4,8 +4,6 @@ module DurationInWords
   module Methods
     extend self
 
-    VALID_FORMATS = %i[compact full].freeze
-
     def duration_in_words(duration, options = {})
       locale, scope = parse_options(options)
 
@@ -28,21 +26,22 @@ module DurationInWords
     private
 
     def parse_options(options)
-      format = normalize_format(options.fetch(:format, :compact))
       locale = options.fetch(:locale, I18n.locale)
+      format = normalize_format(options.fetch(:format, :compact), locale)
 
-      scope = format == :full ? I18N_SCOPE_FULL : DEFAULT_I18N_SCOPE
-
-      [locale, scope]
+      [locale, :"#{FORMATS_SCOPE}.#{format}"]
     end
 
-    def normalize_format(format)
+    # :compact, :full, and any format the locale defines under duration.in_words.format.
+    def normalize_format(format, locale)
       symbol = format.respond_to?(:to_sym) ? format.to_sym : format
+      formats = %i[compact full] | I18n.t(FORMATS_SCOPE, locale: locale, default: {}).keys
 
-      return symbol if VALID_FORMATS.include?(symbol)
+      return symbol if formats.include?(symbol)
 
       raise ArgumentError,
-            "invalid :format, #{format.inspect} given. Valid formats: #{VALID_FORMATS.map(&:inspect).join(', ')}"
+            "invalid :format, #{format.inspect} given. Valid formats for #{locale.inspect}: " \
+            "#{formats.map(&:inspect).join(', ')}"
     end
 
     # Orders parts largest unit first and applies the part-selection options.

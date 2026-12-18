@@ -57,6 +57,29 @@ RSpec.describe DurationInWords do
     expect(duration_in_words(1.hour, format: "full")).to eq("1 hour")
   end
 
+  context "with a format the locale defines" do
+    before do
+      I18n.backend.store_translations(
+        :en, duration: { in_words: { format: { narrow: { hours: { one: "%<count>sh", other: "%<count>shrs" },
+                                                         minutes: { one: "%<count>s'", other: "%<count>s'" },
+                                                         support: { two_words_connector: " " } } } } }
+      )
+    end
+
+    it "uses it" do
+      expect(duration_in_words(2.hours + 5.minutes, format: :narrow)).to eq("2hrs 5'")
+    end
+
+    it "is not available in other locales" do
+      expect { duration_in_words(1.hour, format: :narrow, locale: :de) }
+        .to raise_error(ArgumentError, /Valid formats for :de: :compact, :full/)
+    end
+
+    it "rejects a unit key passed as a format" do
+      expect { duration_in_words(1.hour, format: :"narrow.hours") }.to raise_error(ArgumentError, /invalid :format/)
+    end
+  end
+
   context "with :units" do
     let(:duration) { 1.day + 2.hours + 30.minutes }
 

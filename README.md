@@ -97,7 +97,7 @@ duration_parts(1.day + 2.hours, format: :full)
 
 | Option      | Default          | What it does                                   |
 | ----------- | ---------------- | ---------------------------------------------- |
-| `:format`   | `:compact`       | `:compact` (`"2h"`) or `:full` (`"2 hours"`)    |
+| `:format`   | `:compact`       | `:compact` (`"2h"`), `:full` (`"2 hours"`), or one your locale defines |
 | `:units`    | all              | Show only the N largest units                  |
 | `:min_unit` | none             | Hide units smaller than this one               |
 | `:locale`   | `I18n.locale`    | Which locale's translations to use             |
@@ -113,6 +113,8 @@ duration_in_words(duration)                 # => "1d 2h and 30m"
 duration_in_words(duration, format: :full)  # => "1 day, 2 hours, and 30 minutes"
 duration_in_words(duration, format: "full") # strings work too
 ```
+
+Any other key under `duration.in_words.format` in your locale files is a format too. See [Locales](#locales).
 
 ### `:units`
 
@@ -178,6 +180,8 @@ en:
             two_words_connector: ' & '
             last_word_connector: ' & '
 ```
+
+To add a format, give it a new name next to `compact` and `full`, with the same keys. For example, `narrow` in place of `compact` above lets you call `duration_in_words(duration, format: :narrow)`. A format is available only in the locales that define it.
 
 Plural keys follow your I18n pluralization rules, so locales with extra forms (`few`, `many`) work.
 

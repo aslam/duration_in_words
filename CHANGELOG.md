@@ -1,5 +1,17 @@
 ## [Unreleased]
 
+### Added
+
+- Custom named formats: any key under `duration.in_words.format` in a
+  locale file can be passed as `format:` (e.g. `format: :narrow`).
+  `:compact` and `:full` stay valid in every locale.
+
+### Removed
+
+- `DurationInWords::Methods::VALID_FORMATS`, `DurationInWords::I18N_SCOPE_FULL`
+  and `DurationInWords::DEFAULT_I18N_SCOPE`. Formats now come from the locale
+  files; the scope is `DurationInWords::FORMATS_SCOPE`.
+
 ## [0.6.0] - 2026-12-18
 
 ### Added
