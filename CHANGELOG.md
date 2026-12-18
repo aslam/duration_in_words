@@ -1,5 +1,7 @@
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-18
+
 ### Added
 
 - `units:` option to show only the N largest units
