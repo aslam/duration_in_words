@@ -1,5 +1,7 @@
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-28
+
 ### Added
 
 - Custom named formats: any key under `duration.in_words.format` in a
