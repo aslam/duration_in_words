@@ -1,0 +1,56 @@
+pt:
+  duration:
+    in_words:
+      format:
+        compact:
+          years:
+            one: '%{count}ano'
+            other: '%{count}anos'
+          months:
+            one: '%{count}mês'
+            other: '%{count}meses'
+          weeks:
+            one: '%{count}sem.'
+            other: '%{count}sem.'
+          days:
+            one: '%{count}d'
+            other: '%{count}d'
+          hours:
+            one: '%{count}h'
+            other: '%{count}h'
+          minutes:
+            one: '%{count}min'
+            other: '%{count}min'
+          seconds:
+            one: '%{count}s'
+            other: '%{count}s'
+          support:
+            words_connector: ' '
+            two_words_connector: ' e '
+            last_word_connector: ' e '
+        full:
+          years:
+            one: '%{count} ano'
+            other: '%{count} anos'
+          months:
+            one: '%{count} mês'
+            other: '%{count} meses'
+          weeks:
+            one: '%{count} semana'
+            other: '%{count} semanas'
+          days:
+            one: '%{count} dia'
+            other: '%{count} dias'
+          hours:
+            one: '%{count} hora'
+            other: '%{count} horas'
+          minutes:
+            one: '%{count} minuto'
+            other: '%{count} minutos'
+          seconds:
+            one: '%{count} segundo'
+            other: '%{count} segundos'
+          support:
+            words_connector: ', '
+            two_words_connector: ' e '
+            last_word_connector: ' e '

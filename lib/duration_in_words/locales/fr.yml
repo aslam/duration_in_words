@@ -1,0 +1,63 @@
+fr:
+  duration:
+    in_words:
+      format:
+        compact:
+          years:
+            zero: '%{count}an'
+            one: '%{count}an'
+            other: '%{count}ans'
+          months:
+            one: '%{count}mois'
+            other: '%{count}mois'
+          weeks:
+            one: '%{count}sem.'
+            other: '%{count}sem.'
+          days:
+            one: '%{count}j'
+            other: '%{count}j'
+          hours:
+            one: '%{count}h'
+            other: '%{count}h'
+          minutes:
+            one: '%{count}min'
+            other: '%{count}min'
+          seconds:
+            one: '%{count}s'
+            other: '%{count}s'
+          support:
+            words_connector: ' '
+            two_words_connector: ' et '
+            last_word_connector: ' et '
+        full:
+          years:
+            zero: '%{count} an'
+            one: '%{count} an'
+            other: '%{count} ans'
+          months:
+            one: '%{count} mois'
+            other: '%{count} mois'
+          weeks:
+            zero: '%{count} semaine'
+            one: '%{count} semaine'
+            other: '%{count} semaines'
+          days:
+            zero: '%{count} jour'
+            one: '%{count} jour'
+            other: '%{count} jours'
+          hours:
+            zero: '%{count} heure'
+            one: '%{count} heure'
+            other: '%{count} heures'
+          minutes:
+            zero: '%{count} minute'
+            one: '%{count} minute'
+            other: '%{count} minutes'
+          seconds:
+            zero: '%{count} seconde'
+            one: '%{count} seconde'
+            other: '%{count} secondes'
+          support:
+            words_connector: ', '
+            two_words_connector: ' et '
+            last_word_connector: ' et '

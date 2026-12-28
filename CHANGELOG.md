@@ -4,6 +4,8 @@
 
 - Optional `zero` key per format in locale files, shown for zero durations
   (e.g. `"instantly"` instead of `"0 seconds"`). Without it, output is unchanged.
+- French (`fr`), Spanish (`es`) and Portuguese (`pt`) locales. They also appear
+  in `I18n.available_locales` if your app doesn't set that list itself.
 
 ## [0.7.0] - 2026-12-28
 
