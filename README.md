@@ -161,7 +161,7 @@ duration_in_words(duration, locale: :de, format: :full) # => "1 Tag 2 Stunden un
 
 ## Locales
 
-English (`en`) and German (`de`) are bundled. See [`en.yml`](lib/duration_in_words/locales/en.yml) for the full set of keys.
+English (`en`), German (`de`), French (`fr`), Spanish (`es`) and Portuguese (`pt`) are bundled. Regional locales such as `pt-BR` use them through [I18n fallbacks](https://guides.rubyonrails.org/i18n.html#configure-the-i18n-module), if your app has those enabled. See [`en.yml`](lib/duration_in_words/locales/en.yml) for the full set of keys.
 
 To add a locale or change a bundled one, define the same keys in your app's `config/locales`. Your translations take precedence over the gem's. Each format has a key per unit (`years`, `months`, `weeks`, `days`, `hours`, `minutes`, `seconds`) and a `support` key with the connectors passed to `Array#to_sentence`:
 

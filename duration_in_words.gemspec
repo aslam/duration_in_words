@@ -8,7 +8,7 @@ Gem::Specification.new do |spec|
   spec.authors = ["Syed Aslam"]
   spec.email = ["aslam.maqsood@gmail.com"]
 
-  spec.summary = "Report ActiveSupport::Duration in concise human readable formats."
+  spec.summary = "Turn ActiveSupport::Duration into readable text, with locale support and custom formats."
   spec.description = "Convert ActiveSupport::Duration objects to concise human readable formats like '2h 30m 45s'
     with locale support."
   spec.homepage = "https://github.com/aslam/duration_in_words"

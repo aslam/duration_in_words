@@ -236,6 +236,34 @@ RSpec.describe DurationInWords do
     end
   end
 
+  describe "bundled locales" do
+    duration = 1.year + 2.months + 1.week + 3.days + 1.hour + 20.minutes + 1.second
+
+    {
+      fr: ["1an 2mois 1sem. 3j 1h 20min et 1s",
+           "1 an, 2 mois, 1 semaine, 3 jours, 1 heure, 20 minutes et 1 seconde", "0 seconde"],
+      es: ["1año 2meses 1sem. 3d 1h 20min y 1s",
+           "1 año, 2 meses, 1 semana, 3 días, 1 hora, 20 minutos y 1 segundo", "0 segundos"],
+      pt: ["1ano 2meses 1sem. 3d 1h 20min e 1s",
+           "1 ano, 2 meses, 1 semana, 3 dias, 1 hora, 20 minutos e 1 segundo", "0 segundos"]
+    }.each do |locale, (compact, full, zero)|
+      it "formats durations in #{locale}" do
+        expect([duration_in_words(duration, locale: locale),
+                duration_in_words(duration, locale: locale, format: :full),
+                duration_in_words(0.seconds, locale: locale, format: :full)]).to eq([compact, full, zero])
+      end
+    end
+
+    Dir[File.expand_path("../lib/duration_in_words/locales/*.yml", __dir__)].each do |file|
+      it "translates every unit and connector in #{File.basename(file)}" do
+        formats = YAML.load_file(file).values.first.dig("duration", "in_words", "format")
+        units = ActiveSupport::Duration::PARTS.map(&:to_s)
+
+        expect(formats.transform_values(&:keys)).to eq("compact" => [*units, "support"], "full" => [*units, "support"])
+      end
+    end
+  end
+
   context "with a locale that uses additional plural forms" do
     before do
       require "i18n/backend/pluralization"
