@@ -12,6 +12,10 @@ module DurationInWords
 
     private
 
+    def coerce_duration: (untyped duration) -> ActiveSupport::Duration
+
+    def zero_string: (ActiveSupport::Duration duration, Symbol scope, untyped locale) -> String?
+
     def parse_options: (Hash[Symbol, untyped] options) -> [untyped, Symbol]
 
     def normalize_format: (untyped format, untyped locale) -> Symbol
