@@ -5,16 +5,17 @@ module DurationInWords
     extend self
 
     def duration_in_words(duration, options = {})
+      duration = coerce_duration(duration)
       locale, scope = parse_options(options)
 
-      duration_parts(duration, options).map { |part| part[:label] }.to_sentence(sentence_options(scope, locale))
+      zero_string(duration, scope, locale) ||
+        duration_parts(duration, options).map { |part| part[:label] }.to_sentence(sentence_options(scope, locale))
     end
 
     # The parts duration_in_words would show, largest first, e.g. [{ unit: :hours, value: 2, label: "2h" }].
+    # Ignores the locale's zero string, which has no unit.
     def duration_parts(duration, options = {})
-      duration = ActiveSupport::Duration.parse(duration) if duration.is_a?(String)
-      raise_type_error(duration) unless duration.is_a?(ActiveSupport::Duration)
-
+      duration = coerce_duration(duration)
       locale, scope = parse_options(options)
       parts = duration.parts.empty? ? [[:seconds, duration.value]] : select_parts(duration, options)
 
@@ -24,6 +25,18 @@ module DurationInWords
     end
 
     private
+
+    def coerce_duration(duration)
+      duration = ActiveSupport::Duration.parse(duration) if duration.is_a?(String)
+      raise_type_error(duration) unless duration.is_a?(ActiveSupport::Duration)
+
+      duration
+    end
+
+    # The format's optional :zero translation, for durations of no length.
+    def zero_string(duration, scope, locale)
+      I18n.t(:zero, scope: scope, locale: locale, default: "").presence if duration.value.zero?
+    end
 
     def parse_options(options)
       locale = options.fetch(:locale, I18n.locale)

@@ -183,6 +183,27 @@ en:
 
 To add a format, give it a new name next to `compact` and `full`, with the same keys. For example, `narrow` in place of `compact` above lets you call `duration_in_words(duration, format: :narrow)`. A format is available only in the locales that define it.
 
+### Zero durations
+
+A zero duration shows as `"0s"` or `"0 seconds"`. To show something else, add a `zero` key to the format:
+
+```yaml
+en:
+  duration:
+    in_words:
+      format:
+        full:
+          zero: instantly
+```
+
+```ruby
+duration_in_words(0.seconds, format: :full) # => "instantly"
+```
+
+It applies only when the duration itself is zero, not when `:min_unit` hides every unit. `duration_parts` ignores it and still returns zero seconds.
+
+### Plurals
+
 Plural keys follow your I18n pluralization rules, so locales with extra forms (`few`, `many`) work.
 
 ## Development

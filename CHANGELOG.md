@@ -1,5 +1,10 @@
 ## [Unreleased]
 
+### Added
+
+- Optional `zero` key per format in locale files, shown for zero durations
+  (e.g. `"instantly"` instead of `"0 seconds"`). Without it, output is unchanged.
+
 ## [0.7.0] - 2026-12-28
 
 ### Added

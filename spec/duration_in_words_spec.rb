@@ -80,6 +80,39 @@ RSpec.describe DurationInWords do
     end
   end
 
+  context "with a zero duration" do
+    it "shows zero seconds when the locale has no zero string" do
+      expect([duration_in_words(0.seconds), duration_in_words(0.seconds, format: :full)]).to eq(["0s", "0 seconds"])
+    end
+
+    context "when the format defines a zero string" do
+      before do
+        I18n.backend.store_translations(:en, duration: { in_words: { format: { full: { zero: "instantly" } } } })
+      end
+
+      after { I18n.reload! }
+
+      [0.seconds, 0.minutes, 1.hour - 60.minutes, "PT0S"].each do |zero|
+        it "uses it for #{zero.inspect}" do
+          expect(duration_in_words(zero, format: :full)).to eq("instantly")
+        end
+      end
+
+      it "does not use it in other formats or locales" do
+        expect([duration_in_words(0.seconds), duration_in_words(0.seconds, format: :full, locale: :de)])
+          .to eq(["0s", "0 Sekunden"])
+      end
+
+      it "does not use it when :min_unit hides every part of a longer duration" do
+        expect(duration_in_words(30.minutes, format: :full, min_unit: :hours)).to eq("0 hours")
+      end
+
+      it "leaves duration_parts alone" do
+        expect(duration_parts(0.seconds, format: :full)).to eq([{ unit: :seconds, value: 0, label: "0 seconds" }])
+      end
+    end
+  end
+
   context "with :units" do
     let(:duration) { 1.day + 2.hours + 30.minutes }
 
